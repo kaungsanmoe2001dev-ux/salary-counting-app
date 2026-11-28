@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  salarySetting   SalarySetting?
+  attendanceLogs  AttendanceLog[]
+  payoutRecords   PayoutRecord[]
+}
+
+model SalarySetting {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  weekdayRate       Float    @default(23000)
+  halfDayRate       Float    @default(11500)
+  saturdayOtRate    Float    @default(25000)
+  saturdayBonusRate Float    @default(3000)
+  currency          String   @default("MMK")
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AttendanceLog {
+  id                    String   @id @default(cuid())
+  userId                String
+  date                  String
+  status                String
+  weekdayRateSnap       Float
+  halfDayRateSnap       Float
+  saturdayOtRateSnap    Float
+  saturdayBonusRateSnap Float
+  basePay               Float
+  bonusPay              Float    @default(0)
+  totalEarned           Float
+  note                  String?
+  payoutId              String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payout PayoutRecord? @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, date])
+  @@index([userId, payoutId])
+  @@index([userId, date])
+}
+
+model PayoutRecord {
+  id                 String   @id @default(cuid())
+  userId             String
+  payoutDate         String
+  startDate          String
+  endDate            String
+  totalAmount        Float
+  weekdayTotal       Float
+  halfDayTotal       Float
+  saturdayOtTotal    Float
+  bonusTotal         Float
+  workedDaysCount    Int
+  halfDaysCount      Int
+  saturdayOtCount    Int
+  saturdayBonusCount Int
+  fullLeaveCount     Int
+  holidayCount       Int
+  totalLogsCount     Int
+  note               String?
+  createdAt          DateTime @default(now())
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attendanceLogs AttendanceLog[]
+
+  @@index([userId, payoutDate])
+}

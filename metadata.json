@@ -1,0 +1,6 @@
+{
+  "name": "DayLedger",
+  "description": "Personal daily work attendance, leave, holiday, and manual-payout payroll ledger.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
